@@ -1,6 +1,6 @@
 import asyncio
 
-import httpx
+import httpx2
 import pytest
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.testclient import TestClient
@@ -129,8 +129,8 @@ def test_bad_key_and_large_body(app, client):
 def test_parallel_duplicate_is_refused(app):
     async def run():
         app.state.gate = asyncio.Event()
-        transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        transport = httpx2.ASGITransport(app=app)
+        async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
             options = {"json": {"item": "tea"}, "headers": {"Idempotency-Key": "k1"}}
             first = asyncio.create_task(client.post("/orders", **options))
             while app.state.calls == 0:
